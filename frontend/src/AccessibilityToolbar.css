@@ -629,6 +629,9 @@ html.a11y-high-contrast .submit-label select {
   color: #ff0 !important;
   border: 1px solid #ff0 !important;
 }
+html.a11y-high-contrast .submit-field-requirement {
+  color: #ff0 !important;
+}
 html.a11y-high-contrast .submit-button,
 html.a11y-high-contrast .card-button {
   background: #000 !important;
@@ -637,19 +640,23 @@ html.a11y-high-contrast .card-button {
 }
 html.a11y-high-contrast ::placeholder { color: #fff !important }
 
-/* Radio option selected state: bright yellow background with dark text for clear selected affordance */
-/* Selected radio option: orange dashed border for clear selected affordance */
-html.a11y-high-contrast .radio-option-selected {
-  background: #000 !important;
-  color: #ff0 !important;
-  border: 2px dashed var(--focus-color) !important; /* orange dashed */
-}
-
 /* When not selected, radio option cards should be black with a yellow outline and yellow text */
-html.a11y-high-contrast .radio-option-card {
+html.a11y-high-contrast .radio-option-card:not(.radio-option-selected) {
   background: #000 !important;
   color: #ff0 !important;
   border: 2px solid #ff0 !important;
+}
+
+/* Use a contrasting fill and text to distinguish the selected option. */
+html.a11y-high-contrast .radio-option-selected {
+  background: #ff0 !important;
+  color: #000 !important;
+  border: 2px solid #ff0 !important;
+}
+
+html.a11y-high-contrast .radio-option-selected .radio-option-title,
+html.a11y-high-contrast .radio-option-selected .radio-option-description {
+  color: #000 !important;
 }
 
 /* Focused radio option should keep the orange dashed border */

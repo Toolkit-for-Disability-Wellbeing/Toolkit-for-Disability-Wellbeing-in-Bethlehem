@@ -251,8 +251,11 @@ html.a11y-high-contrast .submit-help-text {
   cursor: not-allowed;
 }
 
-html.a11y-high-contrast .submit-button {
-  text-decoration: underline !important;
+html.a11y-high-contrast .submit-form .submit-button {
+  background-color: #ff0 !important;
+  color: #000 !important;
+  border-color: #ff0 !important;
+  text-decoration: none !important;
 }
 
 .submit-message {

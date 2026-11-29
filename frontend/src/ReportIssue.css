@@ -118,3 +118,9 @@ html.a11y-high-contrast .report-label textarea {
   color: #ff0 !important;
   border-color: #ff0 !important;
 }
+
+html.a11y-high-contrast .report-submit-button {
+  background-color: #ff0 !important;
+  color: #000 !important;
+  border-color: #ff0 !important;
+}
