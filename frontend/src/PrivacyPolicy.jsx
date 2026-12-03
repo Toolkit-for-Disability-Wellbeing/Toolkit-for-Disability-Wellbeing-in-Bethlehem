@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import Breadcrumb from './Breadcrumb'
 import './PrivacyPolicy.css'
 
@@ -9,7 +9,7 @@ function PrivacyPolicy() {
         <Breadcrumb />
         <div className="privacy-policy">
           <header className="privacy-policy-header">
-            <Link to="/" className="back-link">← Back Home</Link>
+            <BackLink to="/">Back Home</BackLink>
             <h1>Privacy Policy</h1>
           </header>
 

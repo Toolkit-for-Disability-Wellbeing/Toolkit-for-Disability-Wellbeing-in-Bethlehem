@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -79,9 +80,9 @@ function ReportIssue() {
     <main className="container">
       <Breadcrumb />
       <header className="report-header">
-        <Link to="/" className="back-link">
+        <BackLink to="/">
           {t(lang, 'pages.reportIssue.backHome')}
-        </Link>
+        </BackLink>
         <h1>{t(lang, 'pages.reportIssue.title')}</h1>
         <p className="subtitle">{t(lang, 'pages.reportIssue.subtitle')}</p>
       </header>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -179,9 +180,9 @@ function SubmitForm() {
     <main className="container">
       <Breadcrumb />
       <header className="submit-header">
-        <Link to="/" className="back-link">
+        <BackLink to="/">
           {t(lang, 'pages.submitForm.backHome')}
-        </Link>
+        </BackLink>
         <h1>{t(lang, 'pages.submitForm.title')}</h1>
         <p className="subtitle">
           {t(lang, 'pages.submitForm.subtitle')}

@@ -622,9 +622,42 @@ html.a11y-high-contrast .menu-toggle:hover .menu-close {
   gap: 0.5rem;
   color: var(--color-forest-green);
   text-align: left;
-  padding: 0.5rem 1rem;
+  min-height: 44px;
+  margin: 0.25rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 0.95rem;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.language-dropdown button > span:last-child {
+  position: relative;
+  display: inline-block;
+}
+
+.language-dropdown button > span:last-child::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.2em;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+
+.language-dropdown button:hover,
+.language-dropdown button:focus-visible {
+  background: color-mix(in srgb, var(--color-pastel-blue) 70%, var(--color-surface) 30%);
+  color: var(--color-forest-green);
+}
+
+.language-dropdown button:hover > span:last-child::after,
+.language-dropdown button:focus-visible > span:last-child::after {
+  transform: scaleX(1);
 }
 
 .lang-flag {
@@ -643,14 +676,16 @@ html.a11y-high-contrast .language-option-icon {
   background-color: #ff0;
 }
 
-.language-dropdown button:hover {
-  background: color-mix(in srgb, var(--color-pastel-yellow) 70%, var(--color-surface) 30%);
-}
-
 .language-dropdown button:focus-visible {
   outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
-  background: color-mix(in srgb, var(--color-pastel-pink) 70%, var(--color-surface) 30%);
+}
+
+html.a11y-high-contrast .language-dropdown button:hover,
+html.a11y-high-contrast .language-dropdown button:focus-visible {
+  background: #222 !important;
+  color: #ff0 !important;
+  border: 2px solid #ff0 !important;
 }
 
 @media (min-width: 769px) {
@@ -710,6 +745,10 @@ html.a11y-high-contrast .language-option-icon {
   }
 
   .mobile-nav a > span::after {
+    transition: none;
+  }
+
+  .language-dropdown button > span:last-child::after {
     transition: none;
   }
 }

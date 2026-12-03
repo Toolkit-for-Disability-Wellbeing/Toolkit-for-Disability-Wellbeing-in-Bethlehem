@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import Breadcrumb from './Breadcrumb'
 import { sanity } from './sanityClient'
 import { useLanguage } from './languageContext'
@@ -70,7 +71,7 @@ function AccessibilityStatement() {
       <Breadcrumb />
       <div className="accessibility-statement">
         <header className="accessibility-statement-header">
-          <Link to="/" className="back-link">{t(lang, 'pages.reportIssue.backHome')}</Link>
+          <BackLink to="/">{t(lang, 'pages.reportIssue.backHome')}</BackLink>
           <h1>{title}</h1>
           {intro && <p className="subtitle">{intro}</p>}
         </header>

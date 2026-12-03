@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -44,9 +45,9 @@ function CommunityStories() {
     <main className="container">
       <Breadcrumb />
       <header className="stories-header">
-        <Link to="/" className="back-link">
+        <BackLink to="/">
           {t(lang, 'pages.communityStories.backHome')}
-        </Link>
+        </BackLink>
         <h1>{t(lang, 'pages.communityStories.title')}</h1>
         <p className="subtitle">
           {t(lang, 'pages.communityStories.subtitle')}

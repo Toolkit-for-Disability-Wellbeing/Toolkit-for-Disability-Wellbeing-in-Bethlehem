@@ -36,7 +36,7 @@ html.a11y-high-contrast .breadcrumb a {
 @media (max-width: 600px) {
   .breadcrumb {
     flex-wrap: wrap;
-    padding: 1rem 1rem;
+    padding: 1rem 0;
     font-size: 0.85rem;
   }
 }

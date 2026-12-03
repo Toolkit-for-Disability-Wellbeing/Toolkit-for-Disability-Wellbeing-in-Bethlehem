@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -89,7 +89,7 @@ export default function DisabilityActivism() {
         <Breadcrumb />
         <div className="error-container">
           <p>{error}</p>
-          <Link to="/" className="back-link">← Back to Home</Link>
+          <BackLink to="/">Back to Home</BackLink>
         </div>
       </main>
     )
@@ -123,7 +123,7 @@ export default function DisabilityActivism() {
     <main className="container disability-activism" id="main-content">
       <Breadcrumb />
       <header className="disability-activism-header">
-        <Link to="/" className="back-link">{t(lang, 'pages.disabilityActivism.backHome')}</Link>
+        <BackLink to="/">{t(lang, 'pages.disabilityActivism.backHome')}</BackLink>
         <h1>{title}</h1>
         {subtitle && <p className="subtitle">{subtitle}</p>}
         {intro && (

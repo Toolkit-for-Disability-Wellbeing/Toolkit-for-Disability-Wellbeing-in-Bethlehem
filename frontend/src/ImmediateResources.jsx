@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -288,7 +289,7 @@ function ImmediateResources() {
     <main className="container">
       <Breadcrumb />
       <header className="resource-header">
-        <Link to="/" className="back-link">{t(lang, 'pages.immediateResources.backHome')}</Link>
+        <BackLink to="/">{t(lang, 'pages.immediateResources.backHome')}</BackLink>
         <h1>{t(lang, 'pages.immediateResources.title')}</h1>
         <p className="subtitle">{t(lang, 'pages.immediateResources.subtitle')}</p>
       </header>
@@ -315,17 +316,35 @@ function ImmediateResources() {
                 <label htmlFor="resource-search" className="resource-search-label">
                   {t(lang, 'pages.immediateResources.searchLabel')}
                 </label>
-                <input
-                  id="resource-search"
-                  type="search"
-                  className="resource-search-input"
-                  placeholder={t(lang, 'pages.immediateResources.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label={t(lang, 'pages.immediateResources.searchInputAria')}
-                  aria-describedby="filter-results-count"
-                  autoComplete="off"
-                />
+                <div className="resource-search-input-wrap">
+                  <svg
+                    className="resource-search-icon"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                  <input
+                    id="resource-search"
+                    type="search"
+                    className="resource-search-input"
+                    placeholder={t(lang, 'pages.immediateResources.searchPlaceholder')}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label={t(lang, 'pages.immediateResources.searchInputAria')}
+                    aria-describedby="filter-results-count"
+                    autoComplete="off"
+                  />
+                </div>
               </div>
 
               <div
@@ -462,7 +481,22 @@ function ImmediateResources() {
                   </div>
                 )}
 
-                <span className="card-link-hint" aria-hidden="true">{t(lang, 'pages.immediateResources.viewDetails')}</span>
+                <span className="card-link-hint" aria-hidden="true">
+                  {t(lang, 'pages.immediateResources.viewDetails')}
+                  <svg
+                    className="card-link-arrow"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M5 12h14m-7-7 7 7-7 7" />
+                  </svg>
+                </span>
               </div>
             </Link>
           ))}

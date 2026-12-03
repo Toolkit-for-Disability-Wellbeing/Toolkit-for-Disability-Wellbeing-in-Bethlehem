@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import Breadcrumb from './Breadcrumb'
 import './Sitemap.css'
 
@@ -9,7 +10,7 @@ function Sitemap() {
         <Breadcrumb />
         <div className="sitemap">
           <header className="sitemap-header">
-            <Link to="/" className="back-link">← Back Home</Link>
+            <BackLink to="/">Back Home</BackLink>
             <h1>Site Map</h1>
           </header>
 

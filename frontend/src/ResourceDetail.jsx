@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import ResourceComments from './ResourceComments'
@@ -151,9 +152,7 @@ function ResourceDetail() {
         <Breadcrumb />
         <div className="error-container">
           <p>{error || 'Resource not found'}</p>
-          <Link to="/resources" className="back-link">
-            ← Back to Immediate Resources
-          </Link>
+          <BackLink to="/resources">Back to Immediate Resources</BackLink>
         </div>
       </main>
     )
@@ -185,9 +184,9 @@ function ResourceDetail() {
   return (
     <main className="resource-detail-page container">
       <Breadcrumb resourceTitle={title} />
-      <Link to="/resources" className="back-link">
+      <BackLink to="/resources">
         {t(lang, 'pages.resourceDetail.backToResources')}
-      </Link>
+      </BackLink>
 
       <article
         className="resource-detail"
@@ -233,6 +232,19 @@ function ResourceDetail() {
                 className="resource-cta-button"
               >
                 {t(lang, 'pages.resourceDetail.visitWebsite')}
+                <svg
+                  className="resource-external-link-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
               </a>
             </div>
           )}
@@ -307,6 +319,19 @@ function ResourceDetail() {
                     className="resource-map-link"
                   >
                     {t(lang, 'pages.resourceDetail.viewOnMap')}
+                    <svg
+                      className="resource-external-link-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M7 17 17 7M8 7h9v9" />
+                    </svg>
                   </Link>
                 )}
               </div>

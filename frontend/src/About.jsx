@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import Breadcrumb from './Breadcrumb'
 import { sanity } from './sanityClient'
 import { useLanguage } from './languageContext'
@@ -134,7 +135,7 @@ function About() {
       <main className="container">
         <Breadcrumb />
         <header className="about-header">
-          <Link to="/" className="back-link">← Back Home</Link>
+          <BackLink to="/">Back Home</BackLink>
           <h1>{title}</h1>
         </header>
 

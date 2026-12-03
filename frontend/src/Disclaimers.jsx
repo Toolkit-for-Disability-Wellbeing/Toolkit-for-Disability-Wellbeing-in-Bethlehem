@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import Breadcrumb from './Breadcrumb'
 import './Disclaimers.css'
 
@@ -9,7 +10,7 @@ function Disclaimers() {
         <Breadcrumb />
         <div className="disclaimers">
           <header className="disclaimers-header">
-            <Link to="/" className="back-link">← Back Home</Link>
+            <BackLink to="/">Back Home</BackLink>
             <h1>Disclaimers</h1>
           </header>
 

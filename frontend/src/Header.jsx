@@ -47,6 +47,20 @@ function Header({
     return () => document.removeEventListener('click', handleClick)
   }, [])
 
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const handleClickOutside = (e) => {
+      if (!(e.target instanceof Element)) return
+      if (!e.target.closest('.menu-overlay, .menu-toggle')) {
+        setMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handleClickOutside)
+    return () => document.removeEventListener('pointerdown', handleClickOutside)
+  }, [menuOpen])
+
   // close menu on escape
   useEffect(() => {
     const handleKeyDown = (e) => {

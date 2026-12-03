@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -99,7 +99,7 @@ export default function PolicyGaps() {
         <Breadcrumb />
         <div className="error-container">
           <p>{error}</p>
-          <Link to="/" className="back-link">← Back to Home</Link>
+          <BackLink to="/">Back to Home</BackLink>
         </div>
       </main>
     )
@@ -120,7 +120,7 @@ export default function PolicyGaps() {
     <main className="container" id="main-content">
       <Breadcrumb />
       <header className="policy-header">
-        <Link to="/" className="back-link">{t(lang, 'pages.policyGaps.backHome')}</Link>
+        <BackLink to="/">{t(lang, 'pages.policyGaps.backHome')}</BackLink>
         <h1>{title}</h1>
         <p className="subtitle">{subtitle}</p>
       </header>

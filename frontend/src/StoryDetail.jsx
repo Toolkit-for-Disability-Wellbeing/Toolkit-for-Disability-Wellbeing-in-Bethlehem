@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import BackLink from './BackLink'
 import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
@@ -63,9 +64,7 @@ function StoryDetail() {
         <Breadcrumb />
         <div className="error-container">
           <p>{error || 'Story not found'}</p>
-          <Link to="/community-stories" className="back-link">
-            ← Back to Community Stories
-          </Link>
+          <BackLink to="/community-stories">Back to Community Stories</BackLink>
         </div>
       </main>
     )
@@ -85,9 +84,7 @@ function StoryDetail() {
       
       <article className="story-detail">
         <header className="story-detail-header">
-          <Link to="/community-stories" className="back-link">
-            ← Back to Community Stories
-          </Link>
+          <BackLink to="/community-stories">Back to Community Stories</BackLink>
           
           <h1 className="story-title">{title}</h1>
           

@@ -88,6 +88,13 @@ a:hover, a:focus {
   text-align: left;
 }
 
+.back-link-arrow {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35em;
+  vertical-align: -0.15em;
+}
+
 .back-link:hover {
   color: var(--color-text);
   text-decoration: underline;

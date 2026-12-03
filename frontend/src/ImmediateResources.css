@@ -5,7 +5,7 @@
 /* Accessible filter and search */
 .resource-filter {
   margin-bottom: 2rem;
-  text-align: center;
+  text-align: left;
 }
 
 .resource-skip-links {
@@ -33,7 +33,7 @@
   flex-wrap: wrap;
   gap: 1.5rem;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .resource-search-wrap {
@@ -42,20 +42,35 @@
   max-width: 560px;
 }
 
+.resource-search-input-wrap {
+  position: relative;
+}
+
+.resource-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 18px;
+  height: 18px;
+  color: var(--color-forest-green);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 .resource-search-label {
   display: block;
   font-weight: 600;
   font-size: 1rem;
   margin-bottom: 0.5rem;
   color: var(--color-text);
-  text-align: center;
+  text-align: left;
 }
 
 .resource-search-input {
   display: block;
   width: 100%;
   max-width: 560px;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1rem 0.75rem 2.75rem;
   min-height: 44px;
   font-size: 1rem;
   font-family: inherit;
@@ -88,17 +103,21 @@
   display: block;
   margin-bottom: 0.25rem;
   color: var(--color-text);
-  text-align: center;
+  text-align: left;
 }
 
 html.a11y-high-contrast .resource-filter-legend {
   color: #ff0 !important;
 }
 
+html.a11y-high-contrast .resource-search-icon {
+  color: #ff0 !important;
+}
+
 .resource-filter-chips {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.5rem;
 }
 
@@ -315,6 +334,13 @@ html.a11y-high-contrast .resource-card .card-category {
   font-weight: 600;
   color: var(--color-forest-green);
   width: fit-content;
+}
+
+.card-link-arrow {
+  width: 1em;
+  height: 1em;
+  margin-left: 0.35em;
+  vertical-align: -0.15em;
 }
 
 /* Contact Section */

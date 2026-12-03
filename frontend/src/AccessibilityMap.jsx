@@ -6,6 +6,7 @@ import { useLanguage } from './languageContext'
 import { pickI18n } from './i18nUtils'
 import { t, tFormat } from './uiStrings'
 import { Link, useSearchParams } from 'react-router-dom'
+import BackLink from './BackLink'
 import 'leaflet/dist/leaflet.css'
 import './AccessibilityMap.css'
 
@@ -823,7 +824,7 @@ function AccessibilityMap() {
     <main className="container">
       <Breadcrumb />
       <header className="map-header">
-        <Link to="/" className="back-link">{t(lang, 'pages.accessibilityMap.backHome')}</Link>
+        <BackLink to="/">{t(lang, 'pages.accessibilityMap.backHome')}</BackLink>
         <h1>{t(lang, 'pages.accessibilityMap.title')}</h1>
         <p className="subtitle">{t(lang, 'pages.accessibilityMap.subtitle')}</p>
         <div className="map-marker-guide" aria-label={t(lang, 'pages.accessibilityMap.markerGuideAria')}>
