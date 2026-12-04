@@ -4,6 +4,7 @@ import { sanity } from './sanityClient'
 import Breadcrumb from './Breadcrumb'
 import { useLanguage } from './languageContext'
 import { pickI18n } from './i18nUtils'
+import { getCategoryLabel } from './categoryLabels'
 import { t, tFormat } from './uiStrings'
 import { Link, useSearchParams } from 'react-router-dom'
 import BackLink from './BackLink'
@@ -19,46 +20,48 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 })
 
-// Custom marker icons
-const reportIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
-  iconRetinaUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-})
+const getMapMarkerGlyph = (type) => type === 'resource'
+  ? '<path d="M14.5 9.5h3v5h5v3h-5v5h-3v-5h-5v-3h5z" fill="#fff"/>'
+  : '<path d="M16 8 24 23H8z" fill="#fff"/><path d="M15 12h2v6h-2zm0 8h2v2h-2z" fill="#c62828"/>'
 
-const reportIconSelected = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-  iconRetinaUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize: [32, 53],
-  iconAnchor: [16, 53],
-  popupAnchor: [1, -42],
-  shadowSize: [41, 41]
-})
+const createMapMarkerSvgMarkup = (type, width, height) => {
+  const color = type === 'resource' ? '#2e8b57' : '#c62828'
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 52" width="${width}" height="${height}" aria-hidden="true" focusable="false">
+      <path d="M16 1C7.7 1 1 7.7 1 16.5 1 27.8 16 51 16 51s15-23.2 15-34.5C31 7.7 24.3 1 16 1z" fill="${color}" stroke="#fff" stroke-width="1.5"/>
+      ${getMapMarkerGlyph(type)}
+    </svg>
+  `
+}
 
-const resourceIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
-  iconRetinaUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-})
+const createFilterMarkerSvgDataUrl = (type) => {
+  const color = type === 'resource' ? '#2e8b57' : '#c62828'
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" focusable="false">
+      <circle cx="16" cy="16" r="15" fill="${color}" stroke="#fff" stroke-width="1.5"/>
+      ${getMapMarkerGlyph(type)}
+    </svg>
+  `
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
 
-const resourceIconSelected = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-  iconRetinaUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize: [32, 53],
-  iconAnchor: [16, 53],
-  popupAnchor: [1, -42],
-  shadowSize: [41, 41]
-})
+const createMapMarkerIcon = (type, selected = false) => {
+  const [width, height] = selected ? [32, 53] : [25, 41]
+  return L.divIcon({
+    className: 'map-location-marker',
+    html: createMapMarkerSvgMarkup(type, width, height),
+    iconSize: [width, height],
+    iconAnchor: [width / 2, height],
+    popupAnchor: [1, selected ? -42 : -34],
+  })
+}
+
+const reportFilterIcon = createFilterMarkerSvgDataUrl('report')
+const resourceFilterIcon = createFilterMarkerSvgDataUrl('resource')
+const reportIcon = createMapMarkerIcon('report')
+const reportIconSelected = createMapMarkerIcon('report', true)
+const resourceIcon = createMapMarkerIcon('resource')
+const resourceIconSelected = createMapMarkerIcon('resource', true)
 
 // DivIcon for user-placed pin with plus sign
 const pinIcon = L.divIcon({
@@ -395,10 +398,50 @@ function AccessibilityMap() {
   const [showResources, setShowResources] = useState(true)
   const [selectedMapResource, setSelectedMapResource] = useState(null)
   const [selectedReportMarker, setSelectedReportMarker] = useState(null)
+  const [searchResultCoordinates, setSearchResultCoordinates] = useState(null)
+  const [showDirectionsDialog, setShowDirectionsDialog] = useState(false)
+  const directionsDialogRef = useRef(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const [hasActiveSearch, setHasActiveSearch] = useState(false)
   const [suggestionIndex, setSuggestionIndex] = useState(-1)
   const [isTyping, setIsTyping] = useState(false)
   const [isPanelOpen, setIsPanelOpen] = useState(false)
+  const [isMapHelpOpen, setIsMapHelpOpen] = useState(false)
+  const mapHelpRef = useRef(null)
+
+  const positionMapHelpTooltip = useCallback(() => {
+    const wrapper = mapHelpRef.current
+    const trigger = wrapper?.querySelector('.map-help-trigger')
+    const tooltip = wrapper?.querySelector('.map-help-tooltip')
+    if (!wrapper || !trigger || !tooltip) return
+
+    const triggerRect = trigger.getBoundingClientRect()
+    const wrapperRect = wrapper.getBoundingClientRect()
+    const tooltipWidth = tooltip.getBoundingClientRect().width
+    const viewportMargin = 16
+    const left = Math.max(
+      viewportMargin,
+      Math.min(triggerRect.right - tooltipWidth, window.innerWidth - viewportMargin - tooltipWidth)
+    )
+    const arrowLeft = Math.min(
+      Math.max(triggerRect.left + triggerRect.width / 2 - left - 6, 12),
+      tooltipWidth - 24
+    )
+
+    wrapper.style.setProperty('--map-help-tooltip-left', `${left - wrapperRect.left}px`)
+    wrapper.style.setProperty('--map-help-tooltip-arrow-left', `${arrowLeft}px`)
+  }, [])
+
+  useEffect(() => {
+    const dialog = directionsDialogRef.current
+    if (!dialog) return
+
+    if (showDirectionsDialog && !dialog.open) {
+      dialog.showModal()
+    } else if (!showDirectionsDialog && dialog.open) {
+      dialog.close()
+    }
+  }, [showDirectionsDialog])
 
   // Close panel when clicking outside (for mobile) - only on map area, not when opening
   useEffect(() => {
@@ -433,6 +476,30 @@ function AccessibilityMap() {
       document.removeEventListener('click', handleBackgroundClick)
     }
   }, [isPanelOpen, markerClickedRef])
+
+  useEffect(() => {
+    if (!isMapHelpOpen) return
+
+    positionMapHelpTooltip()
+    const handleOutsidePointerDown = (event) => {
+      if (!mapHelpRef.current?.contains(event.target)) setIsMapHelpOpen(false)
+    }
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setIsMapHelpOpen(false)
+        mapHelpRef.current?.querySelector('button')?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown)
+    document.addEventListener('keydown', handleEscape)
+    window.addEventListener('resize', positionMapHelpTooltip)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown)
+      document.removeEventListener('keydown', handleEscape)
+      window.removeEventListener('resize', positionMapHelpTooltip)
+    }
+  }, [isMapHelpOpen, positionMapHelpTooltip])
 
   useEffect(() => {
     const fetchResources = async () => {
@@ -592,21 +659,39 @@ function AccessibilityMap() {
     ].slice(0, 6)
   }, [filteredResources, filteredReports, lang])
 
+  const focusSearchResult = useCallback((item) => {
+    const coordinates = normalizeCoordinates(item.coordinates)
+    if (coordinates) setSearchResultCoordinates(coordinates)
+  }, [])
+
   const selectResult = useCallback((result) => {
     if (result.type === 'resource') {
       setSelectedMapResource(result.item)
       setSelectedReportMarker(null)
+      setShowResources(true)
     } else {
       setSelectedReportMarker(result.item)
       setSelectedMapResource(null)
+      setShowReports(true)
     }
+    focusSearchResult(result.item)
     setIsTyping(false)
+    setHasActiveSearch(true)
     setSearchQuery(result.label)
     setIsPanelOpen(true)
     setSuggestionIndex(-1)
-  }, [])
+  }, [focusSearchResult])
 
   const currentSelected = selectedMapResource || selectedReportMarker
+  const selectedCoordinates = normalizeCoordinates(currentSelected?.coordinates)
+  const directionsDestination = selectedCoordinates?.join(',') ||
+    [
+      currentSelected?.address?.street,
+      currentSelected?.address?.city,
+      currentSelected?.address?.state,
+      currentSelected?.address?.zipCode,
+    ].filter(Boolean).join(', ')
+  const encodedDirectionsDestination = encodeURIComponent(directionsDestination)
 
   const visibleResourceCount = showResources ? filteredResources.length : 0
   const visibleReportCount = showReports ? filteredReports.length : 0
@@ -659,6 +744,7 @@ function AccessibilityMap() {
     setShowResources(true)
     setSelectedMapResource(selectedResource)
     setSelectedReportMarker(null)
+    setHasActiveSearch(false)
     setSearchQuery(pickI18n(selectedResource.titleI18n, lang, selectedResource.title))
     setIsTyping(false)
     setIsPanelOpen(true)
@@ -825,21 +911,37 @@ function AccessibilityMap() {
       <Breadcrumb />
       <header className="map-header">
         <BackLink to="/">{t(lang, 'pages.accessibilityMap.backHome')}</BackLink>
-        <h1>{t(lang, 'pages.accessibilityMap.title')}</h1>
-        <p className="subtitle">{t(lang, 'pages.accessibilityMap.subtitle')}</p>
-        <div className="map-marker-guide" aria-label={t(lang, 'pages.accessibilityMap.markerGuideAria')}>
-          <p>
-            <span className="map-marker-guide-dot map-marker-guide-dot--resource" aria-hidden="true" />
-            {t(lang, 'pages.accessibilityMap.resourceMarkerLegend')}
-          </p>
-          <p>
-            <span className="map-marker-guide-dot map-marker-guide-dot--report" aria-hidden="true" />
-            {t(lang, 'pages.accessibilityMap.reportMarkerLegend')}
-          </p>
-          <p className="map-marker-guide-help">
-            {t(lang, 'pages.accessibilityMap.markerInteractionHelp')}
-          </p>
+        <div className="map-title-row">
+          <h1>{t(lang, 'pages.accessibilityMap.title')}</h1>
+          <div
+            ref={mapHelpRef}
+            className={`map-usage-help ${isMapHelpOpen ? 'is-open' : ''}`}
+            onPointerEnter={positionMapHelpTooltip}
+          >
+            <button
+              type="button"
+              className="map-help-trigger"
+              aria-label={t(lang, 'pages.accessibilityMap.mapHelpLabel')}
+              aria-describedby="map-usage-help-tooltip"
+              aria-controls="map-usage-help-tooltip"
+              aria-expanded={isMapHelpOpen}
+              onFocus={positionMapHelpTooltip}
+              onClick={() => {
+                positionMapHelpTooltip()
+                setIsMapHelpOpen((open) => !open)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5m0-8h.01" />
+              </svg>
+            </button>
+            <p id="map-usage-help-tooltip" className="map-help-tooltip" role="tooltip">
+              {t(lang, 'pages.accessibilityMap.markerInteractionHelp')}
+            </p>
+          </div>
         </div>
+        <p className="subtitle">{t(lang, 'pages.accessibilityMap.subtitle')}</p>
       </header>
 
       {loading ? (
@@ -868,13 +970,21 @@ function AccessibilityMap() {
                     type="text"
                     placeholder="Search resources and reports..."
                     value={searchQuery}
-                    onChange={(e) => { setSearchQuery(e.target.value); setIsTyping(true); setSuggestionIndex(-1) }}
-                    onFocus={() => {
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value)
+                      setHasActiveSearch(Boolean(e.target.value.trim()))
                       setIsTyping(true)
-                      setIsPanelOpen(true)
+                      setSuggestionIndex(-1)
+                    }}
+                    onFocus={() => {
+                      const isBottomPanelViewport = window.matchMedia('(max-width: 600px)').matches
+                      setIsTyping(!isBottomPanelViewport)
+                      setIsPanelOpen(!isBottomPanelViewport)
                     }}
                     onClick={() => {
-                      setIsPanelOpen(true)
+                      if (!window.matchMedia('(max-width: 600px)').matches) {
+                        setIsPanelOpen(true)
+                      }
                     }}
                     onKeyDown={(e) => {
                       if (!suggestions.length) return
@@ -909,6 +1019,7 @@ function AccessibilityMap() {
                     onClick={() => {
                       // Clear search text (if any) and always collapse the panel
                       setSearchQuery('')
+                      setHasActiveSearch(false)
                       setIsTyping(false)
                       setIsPanelOpen(false)
                     }}
@@ -940,13 +1051,15 @@ function AccessibilityMap() {
                 )}
               </div>
 
-            <label>
-              <input type="checkbox" checked={showReports} onChange={() => setShowReports(s => !s)} /> 
-              {t(lang, 'pages.accessibilityMap.showReports')}
+            <label className="map-layer-filter">
+              <img className="map-filter-marker-icon" src={reportFilterIcon} alt="" aria-hidden="true" />
+              <span>{t(lang, 'pages.accessibilityMap.showReports')}</span>
+              <input type="checkbox" checked={showReports} onChange={() => setShowReports(s => !s)} />
             </label>
-            <label>
-              <input type="checkbox" checked={showResources} onChange={() => setShowResources(s => !s)} /> 
-              {t(lang, 'pages.accessibilityMap.showResources')}
+            <label className="map-layer-filter">
+              <img className="map-filter-marker-icon" src={resourceFilterIcon} alt="" aria-hidden="true" />
+              <span>{t(lang, 'pages.accessibilityMap.showResources')}</span>
+              <input type="checkbox" checked={showResources} onChange={() => setShowResources(s => !s)} />
             </label>
           </div>
 
@@ -984,7 +1097,9 @@ function AccessibilityMap() {
                       {currentSelected.title && (
                         <>
                           {currentSelected.category && (
-                            <p className="item-category">{currentSelected.category}</p>
+                            <p className="item-category">
+                              {getCategoryLabel(currentSelected.category, lang)}
+                            </p>
                           )}
                           {currentSelected.address && (
                             <p className="item-address">
@@ -994,9 +1109,71 @@ function AccessibilityMap() {
                           <p className="item-description">
                             {pickI18n(currentSelected.descriptionI18n, lang, currentSelected.description)}
                           </p>
-                          <Link to={`/resources/${currentSelected._id}`} className="details-link">
-                            {t(lang, 'pages.accessibilityMap.viewDetails')}
-                          </Link>
+                          <div className="selected-item-actions">
+                            <Link to={`/resources/${currentSelected._id}`} className="details-link">
+                              {t(lang, 'pages.accessibilityMap.viewDetails')}
+                            </Link>
+                            {directionsDestination && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="details-link directions-button"
+                                  aria-haspopup="dialog"
+                                  aria-controls="map-directions-dialog"
+                                  onClick={() => setShowDirectionsDialog(true)}
+                                >
+                                  {t(lang, 'pages.accessibilityMap.viewDirections')}
+                                </button>
+                                <dialog
+                                  id="map-directions-dialog"
+                                  ref={directionsDialogRef}
+                                  className="directions-dialog"
+                                  aria-labelledby="map-directions-title"
+                                  aria-describedby="map-directions-description"
+                                  onClose={() => setShowDirectionsDialog(false)}
+                                  onClick={(event) => {
+                                    if (event.target === event.currentTarget) {
+                                      setShowDirectionsDialog(false)
+                                    }
+                                  }}
+                                >
+                                  <h2 id="map-directions-title">
+                                    {t(lang, 'pages.accessibilityMap.directionsDialogTitle')}
+                                  </h2>
+                                  <p id="map-directions-description">
+                                    {t(lang, 'pages.accessibilityMap.directionsDialogDescription')}
+                                  </p>
+                                  <div className="directions-dialog-actions">
+                                    <a
+                                      href={`https://maps.apple.com/?daddr=${encodedDirectionsDestination}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="directions-dialog-link"
+                                      onClick={() => setShowDirectionsDialog(false)}
+                                    >
+                                      {t(lang, 'pages.accessibilityMap.openAppleMaps')}
+                                    </a>
+                                    <a
+                                      href={`https://www.google.com/maps/dir/?api=1&destination=${encodedDirectionsDestination}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="directions-dialog-link"
+                                      onClick={() => setShowDirectionsDialog(false)}
+                                    >
+                                      {t(lang, 'pages.accessibilityMap.openGoogleMaps')}
+                                    </a>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="directions-dialog-close"
+                                    onClick={() => setShowDirectionsDialog(false)}
+                                  >
+                                    {t(lang, 'pages.accessibilityMap.closeDirectionsDialog')}
+                                  </button>
+                                </dialog>
+                              </>
+                            )}
+                          </div>
                         </>
                       )}
 
@@ -1013,23 +1190,15 @@ function AccessibilityMap() {
                         </>
                       )}
 
-                      <button
-                        onClick={() => {
-                          setSelectedMapResource(null)
-                          setSelectedReportMarker(null)
-                        }}
-                        className="clear-selection-btn"
-                      >
-                        Clear Selection
-                      </button>
                     </div>
                   )}
 
                   {/* Search Results List */}
-                  <div className="search-results-container">
+                  {hasActiveSearch && (
+                    <div className="search-results-container">
                     {filteredResources.length > 0 && (
                       <>
-                        <h3>Resources ({filteredResources.length})</h3>
+                        <h3>{t(lang, 'nav.resources')} ({filteredResources.length})</h3>
                         <ul className="items-list">
                           {filteredResources.map(resource => (
                             <li key={`res-list-${resource._id}`}>
@@ -1038,10 +1207,16 @@ function AccessibilityMap() {
                                 onClick={() => {
                                   setSelectedMapResource(resource)
                                   setSelectedReportMarker(null)
+                                  setShowResources(true)
+                                  focusSearchResult(resource)
                                 }}
                               >
                                 <strong>{pickI18n(resource.titleI18n, lang, resource.title)}</strong>
-                                {resource.category && <span className="item-category-badge">{resource.category}</span>}
+                                {resource.category && (
+                                  <span className="item-category-badge">
+                                    {getCategoryLabel(resource.category, lang)}
+                                  </span>
+                                )}
                               </button>
                             </li>
                           ))}
@@ -1060,6 +1235,8 @@ function AccessibilityMap() {
                                 onClick={() => {
                                   setSelectedReportMarker(report)
                                   setSelectedMapResource(null)
+                                  setShowReports(true)
+                                  focusSearchResult(report)
                                 }}
                               >
                                 <strong>{report.subject}</strong>
@@ -1074,7 +1251,8 @@ function AccessibilityMap() {
                     {filteredResources.length === 0 && filteredReports.length === 0 && searchQuery.trim() && (
                       <p className="no-results">No results found</p>
                     )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -1095,6 +1273,7 @@ function AccessibilityMap() {
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   />
                   <FocusSelectedResource coordinates={selectedResourceCenter} />
+                  <FocusSelectedResource coordinates={searchResultCoordinates} />
 
                   <MapClickHandler
                     enabled={showForm && formData.locationType === 'pin'}
@@ -1120,6 +1299,7 @@ function AccessibilityMap() {
                       markerClickedRef.current = true
                       setSelectedReportMarker(report)
                       setSelectedMapResource(null)
+                      setHasActiveSearch(false)
                       setSearchQuery(report.subject)
                       setIsTyping(false)
                       setIsPanelOpen(true)
@@ -1159,6 +1339,7 @@ function AccessibilityMap() {
                       markerClickedRef.current = true
                       setSelectedMapResource(resource)
                       setSelectedReportMarker(null)
+                      setHasActiveSearch(false)
                       setSearchQuery(pickI18n(resource.titleI18n, lang, resource.title))
                       setIsTyping(false)
                       setIsPanelOpen(true)
@@ -1408,7 +1589,10 @@ function AccessibilityMap() {
                       />
                     </label>
                   </fieldset>
-                  <button type="submit" disabled={formStatus === 'submitting'}>
+                  <button
+                    type="submit"
+                    disabled={formStatus === 'submitting'}
+                  >
                     {formStatus === 'submitting' ? t(lang, 'pages.accessibilityMap.submitting') : t(lang, 'pages.accessibilityMap.submitReport')}
                   </button>
                       {formStatus === 'success' && (

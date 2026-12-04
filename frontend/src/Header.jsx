@@ -269,7 +269,7 @@ function Header({
               className={`menu-toggle ${menuOpen ? 'open' : ''}`}
               aria-expanded={menuOpen}
               aria-controls="menu-list"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? t(language, 'nav.closeMenu') : t(language, 'nav.openMenu')}
               onClick={handleMenuToggle}
             >
               <span aria-hidden="true" className="menu-icon">
@@ -279,7 +279,7 @@ function Header({
                   <line className="menu-line menu-line-bottom" x1="4" y1="18" x2="20" y2="18" />
                 </svg>
               </span>
-              <span className="menu-label">Menu</span>
+              <span className="menu-label">{t(language, 'nav.menu')}</span>
             </button>
             <ul id="desktop-menu-list">
               <li><NavLink to="/about" onClick={handleMenuLinkClick}>{t(language, 'nav.about')}</NavLink></li>

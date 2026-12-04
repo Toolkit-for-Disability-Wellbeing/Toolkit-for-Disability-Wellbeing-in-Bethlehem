@@ -196,7 +196,7 @@ html.a11y-high-contrast .resource-cta-button:hover {
 .resource-section {
   background: var(--color-card-bg);
   border-radius: 12px;
-  padding: 1.5rem 1.75rem;
+  padding: 1.5rem;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
   border: 1px solid var(--color-card-border);
 }
@@ -484,7 +484,7 @@ html.a11y-high-contrast .resource-map-link {
 .resource-detail-page .comments-section {
   background: var(--color-card-bg);
   border-radius: 12px;
-  padding: 1.5rem 1.75rem;
+  padding: 1.5rem;
   margin-top: 2rem;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
   border: 1px solid var(--color-card-border);
@@ -493,6 +493,11 @@ html.a11y-high-contrast .resource-map-link {
 @media (max-width: 600px) {
   .resource-detail {
     padding-bottom: 2rem;
+  }
+
+  .resource-section,
+  .resource-detail-page .comments-section {
+    padding: 1.25rem 1rem;
   }
 
   .resource-hero-title {

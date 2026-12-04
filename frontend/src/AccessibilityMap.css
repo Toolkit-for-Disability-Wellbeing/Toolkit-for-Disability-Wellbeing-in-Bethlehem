@@ -21,42 +21,133 @@
   font-size: 1.1rem;
 }
 
-.map-marker-guide {
+.map-title-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-top: 1rem;
-  color: var(--color-text);
-}
-
-.map-marker-guide p {
-  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.map-title-row h1 {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
 }
 
-.map-marker-guide-dot {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  flex: 0 0 0.75rem;
-  border: 1px solid currentColor;
+.map-usage-help {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 1004;
+}
+
+.map-help-trigger {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
   border-radius: 50%;
+  cursor: pointer;
 }
 
-.map-marker-guide-dot--resource {
-  background: #2e8b57;
+.map-help-trigger:hover {
+  color: var(--color-forest-green);
 }
 
-.map-marker-guide-dot--report {
-  background: #c62828;
+.map-help-trigger svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.map-marker-guide .map-marker-guide-help {
-  flex-basis: 100%;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
+.map-help-trigger:focus-visible {
+  outline: 3px solid var(--color-forest-green);
+  outline-offset: 3px;
+}
+
+.map-help-tooltip {
+  box-sizing: border-box;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: var(--map-help-tooltip-left, auto);
+  right: auto;
+  width: 28rem;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 1rem 1.25rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px var(--color-shadow);
+  font-size: 1rem;
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+}
+
+.map-help-tooltip::before {
+  position: absolute;
+  top: -7px;
+  left: var(--map-help-tooltip-arrow-left, calc(100% - 22px));
+  width: 12px;
+  height: 12px;
+  content: '';
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  transform: rotate(45deg);
+}
+
+.map-usage-help.is-open .map-help-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+@media (hover: hover) {
+  .map-usage-help:hover .map-help-tooltip,
+  .map-usage-help:focus-within .map-help-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .map-help-tooltip {
+    width: min(22rem, calc(100vw - 2rem));
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+}
+
+.leaflet-div-icon.map-location-marker {
+  background: transparent;
+  border: 0;
+}
+
+.map-location-marker svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.map-filter-marker-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
 .leaflet-tooltip.map-marker-tooltip {
@@ -79,6 +170,12 @@
 
 .leaflet-tooltip.map-marker-tooltip::before {
   border-top-color: var(--color-border);
+}
+
+@media (max-width: 600px), (hover: none) {
+  .leaflet-tooltip.map-marker-tooltip {
+    display: none !important;
+  }
 }
 
 .map-skip-links {
@@ -136,6 +233,24 @@
 
 .map-controls-top label:focus-within {
   box-shadow: 0 0 0 3px rgba(30, 61, 50, 0.12);
+}
+
+.map-controls-top label.map-layer-filter {
+  min-width: 15rem;
+  height: 42px;
+  min-height: 42px;
+  box-sizing: border-box;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.map-layer-filter span {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.map-layer-filter input[type="checkbox"] {
+  margin-left: auto;
 }
 
 /* Custom pin (user-placed) */
@@ -280,15 +395,18 @@
 }
 
 .report-form button:focus {
-  outline: 2px dashed blue;
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
 }
 
 .report-form {
-  background-color: var(--color-background-secondary);
-  padding: 1.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  padding: 1.75rem 1.5rem 2rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--color-border);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow) 35%, transparent);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -296,7 +414,7 @@
 }
 
 .report-form fieldset {
-  margin-bottom: 1.5rem;
+  margin: 0 0 1.75rem;
   border: none;
   padding: 0;
   width: 100%;
@@ -306,21 +424,23 @@
 
 .report-form legend {
   font-weight: 600;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .report-form label {
   display: block;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .report-form .report-field-label {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -345,6 +465,7 @@
   max-width: 100% !important;
   flex: 1 1 100%;
   display: block;
+  min-height: 100px;
   resize: vertical;
 }
 
@@ -372,27 +493,30 @@
 .report-form input[type="text"],
 .report-form input[type="email"],
 .report-form input[type="file"],
-.report-form input[type="radio"],
 .report-form textarea {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 0.75em;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
   font-family: inherit;
   font-size: inherit;
+  color: var(--color-text);
+  background-color: #fff;
   box-sizing: border-box;
 }
 
 .report-form input[type="radio"] {
   width: auto;
   margin-right: 0.5rem;
+  accent-color: var(--color-forest-green);
 }
 
 .report-form input[type="radio"]:focus + *,
 .report-form input[type="radio"]:focus-visible + * {
-  outline: 2px dashed blue;
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
 }
 
@@ -402,7 +526,7 @@
 
 .report-form input[type="file"]:focus,
 .report-form input[type="file"]:focus-visible {
-  outline: 3px solid #ffdf00;
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
   border-color: var(--color-forest-green);
 }
@@ -412,7 +536,7 @@
 .report-form input[type="file"]:focus,
 .report-form input[type="radio"]:focus,
 .report-form textarea:focus {
-  outline: 2px dashed blue;
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
   border-color: var(--color-forest-green);
 }
@@ -422,47 +546,58 @@
 .report-form input[type="file"]:focus-visible,
 .report-form input[type="radio"]:focus-visible,
 .report-form textarea:focus-visible {
-  outline: 2px dashed blue;
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
   border-color: var(--color-forest-green);
 }
 
-.report-form button[type="submit"] {
-  background-color: var(--color-forest-green);
-  color: white;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.report-form button[type="submit"]:focus-visible {
-  outline: 2px dashed blue;
-  outline-offset: 2px;
-}
-
+.report-form button[type="submit"],
 .report-form button[type="button"] {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0.75rem 1.5rem;
   background-color: var(--color-forest-green);
-  color: white;
+  color: #fff;
   border: none;
   box-shadow: none;
   appearance: none;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 10px;
   cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.report-form button[type="submit"] {
+  width: auto;
+  align-self: flex-start;
+}
+
+.report-form button[type="button"] {
   margin-bottom: 1rem;
 }
 
+.report-form button[type="submit"]:hover,
 .report-form button[type="button"]:hover,
+.report-form button[type="submit"]:focus-visible,
 .report-form button[type="button"]:focus-visible {
   background-color: var(--color-forest-green-hover);
 }
 
+.report-form button[type="submit"]:focus-visible,
 .report-form button[type="button"]:focus-visible {
-  outline: 2px dashed blue;
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
+}
+
+.report-form button[type="submit"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
 }
 
 .current-location-details {
@@ -660,6 +795,9 @@
   background: var(--color-cream);
   border: 1px solid var(--color-border);
   padding: 6px 10px;
+  height: 42px;
+  min-height: 42px;
+  box-sizing: border-box;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -833,41 +971,135 @@
   margin: 0.75rem 0;
 }
 
-.details-link,
-.clear-selection-btn {
-  display: inline-block;
+.selected-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.details-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 0.75rem;
-  padding: 0.6rem 1rem;
+  padding: 0.9rem 1.75rem;
+  min-height: 44px;
+  line-height: 1.2;
   background: var(--color-forest-green);
-  color: white;
-  text-decoration: none;
+  color: #fff !important;
+  text-decoration: none !important;
   border: none;
-  border-radius: 4px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(30, 58, 95, 0.28);
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  transition: background 0.2s ease;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.15s;
 }
 
-.details-link:hover,
-.clear-selection-btn:hover {
+.details-link:hover {
   background: var(--color-forest-green-hover);
+  color: #fff !important;
+  transform: translateY(-1px);
 }
 
-.details-link:focus-visible,
-.clear-selection-btn:focus-visible {
-  outline: 2px solid var(--color-forest-green);
+.details-link:focus,
+.details-link:active {
+  color: #fff !important;
+}
+
+.details-link:focus-visible {
+  outline: 2px dashed var(--focus-color);
   outline-offset: 2px;
 }
 
-.clear-selection-btn {
-  display: block;
-  width: 100%;
-  background: var(--color-text-secondary);
+.directions-button {
+  font-family: inherit;
 }
 
-.clear-selection-btn:hover {
-  background: var(--color-text);
+.directions-dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  padding: 1.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
+}
+
+.directions-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.38);
+}
+
+.directions-dialog h2 {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+}
+
+.directions-dialog p {
+  margin: 0 0 1rem;
+  color: var(--color-text-secondary);
+}
+
+.directions-dialog-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.directions-dialog-link,
+.directions-dialog-close {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.75rem;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.directions-dialog-link {
+  color: #fff !important;
+  background: var(--color-forest-green);
+  box-shadow: 0 2px 8px rgba(30, 58, 95, 0.28);
+  transition: background 0.2s, transform 0.15s;
+}
+
+.directions-dialog-link:focus,
+.directions-dialog-link:active {
+  background: var(--color-forest-green);
+  color: #fff !important;
+}
+
+.directions-dialog-link:hover {
+  background: var(--color-forest-green-hover);
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+
+.directions-dialog-close {
+  width: 100%;
+  margin-top: 0.75rem;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: transparent;
+}
+
+.directions-dialog-link:focus-visible,
+.directions-dialog-close:focus-visible {
+  outline: 3px solid var(--color-forest-green);
+  outline-offset: 3px;
 }
 
 /* Search Results Container */
@@ -986,6 +1218,34 @@
     position: relative;
   }
 
+  .search-input {
+    font-size: 16px;
+    line-height: 1.25;
+    padding: 4px 8px;
+  }
+
+  .search-input-wrapper {
+    padding: 4px 10px;
+  }
+
+  .search-input-wrapper,
+  .map-controls-top label.map-layer-filter {
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .map-controls-top label.map-layer-filter {
+    padding: 4px 10px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .map-filter-marker-icon {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+
   /* Mobile: Panel slides up from bottom */
   .map-side-panel {
     position: fixed;
@@ -999,6 +1259,8 @@
     border-bottom: none;
     z-index: 1001;
     transition: transform 0.3s ease, max-height 0.3s ease;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .map-side-panel.closed {
@@ -1007,13 +1269,20 @@
   }
 
   .map-side-panel.open {
-    transform: translateY(calc(100vh - 100vh + 80px));
-    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    height: 50vh;
+    height: min(50dvh, 440px);
+    max-height: 50vh;
+    max-height: min(50dvh, 440px);
+    overflow: hidden;
+    transform: translateY(0);
   }
 
   /* Mobile panel header with drag handle and close button */
   .mobile-panel-header {
     display: flex;
+    flex: 0 0 auto;
     justify-content: space-between;
     align-items: center;
     padding: 0.75rem 1rem;
@@ -1080,9 +1349,13 @@
   }
 
   .panel-content {
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 1rem;
-    max-height: calc(100vh - 280px);
+    max-height: none;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .panel-content h2 {
@@ -1102,6 +1375,14 @@
   .map-cta-group {
     display: block;
     margin-bottom: 1rem;
+  }
+
+  .report-form {
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .report-form fieldset {
+    margin-bottom: 1.25rem;
   }
 
 }
@@ -1146,6 +1427,13 @@ html.a11y-high-contrast .map-controls-top > label {
 
 html.a11y-high-contrast .map-controls-top input[type="checkbox"] {
   accent-color: #ff0 !important;
+}
+
+html.a11y-high-contrast .map-help-trigger,
+html.a11y-high-contrast .map-help-tooltip {
+  color: #ff0 !important;
+  background: #000 !important;
+  border: 2px solid #ff0 !important;
 }
 
 html.a11y-high-contrast .map-side-panel.open,
@@ -1197,6 +1485,25 @@ html.a11y-high-contrast .details-link {
   color: #ff0 !important;
 }
 
-html.a11y-high-contrast .clear-selection-btn {
-  text-decoration: underline !important;
+html.a11y-high-contrast .directions-dialog {
+  background: #000 !important;
+  border: 2px solid #ff0 !important;
+  color: #ff0 !important;
+}
+
+html.a11y-high-contrast .directions-dialog * {
+  color: #ff0 !important;
+}
+
+html.a11y-high-contrast .directions-dialog-link,
+html.a11y-high-contrast .directions-dialog-close {
+  background: #000 !important;
+  border: 2px solid #ff0 !important;
+}
+
+html.a11y-high-contrast .report-form button[type="submit"],
+html.a11y-high-contrast .report-form button[type="button"] {
+  background: #000 !important;
+  color: #ff0 !important;
+  border: 2px solid #ff0 !important;
 }

@@ -49,7 +49,9 @@ html body [data-reading-card]:focus,
   }
 }
 
-/* Resource headings receive programmatic focus for screen readers, not as controls. */
+/* Programmatically focused page headings are reading targets, not controls. */
+html body .page-content main h1:focus,
+html.a11y-high-contrast body .page-content main h1:focus,
 html body .resource-hero-title:focus-visible,
 html.a11y-high-contrast body .resource-hero-title:focus-visible {
   outline: none !important;
