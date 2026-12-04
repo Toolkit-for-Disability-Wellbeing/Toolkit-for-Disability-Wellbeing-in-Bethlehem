@@ -274,8 +274,8 @@ export const uiStrings = {
       },
     },
     accessibilityPanel: {
-      title: 'Accessibility Options',
-      close: 'Close accessibility options',
+      title: 'Accessibility Toolbar',
+      close: 'Close accessibility toolbar',
       textSize: 'Text size',
       textSizeSmaller: 'Smaller',
       textSizeDefault: 'Default',
@@ -651,8 +651,8 @@ export const uiStrings = {
       },
     },
     accessibilityPanel: {
-      title: 'Opciones de accesibilidad',
-      close: 'Cerrar opciones de accesibilidad',
+      title: 'Barra de accesibilidad',
+      close: 'Cerrar barra de accesibilidad',
       textSize: 'Tamaño de texto',
       textSizeSmaller: 'Más pequeño',
       textSizeDefault: 'Predeterminado',

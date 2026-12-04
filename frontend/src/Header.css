@@ -255,31 +255,39 @@
   align-items: center;
   justify-content: center;
   vertical-align: middle;
+  transform: translateX(-2px);
 }
 
 .menu-icon svg {
   width: 1rem;
   height: 1rem;
+  overflow: visible;
 }
 
-.menu-hamburger {
-  display: block;
+.menu-line {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1), opacity 150ms ease;
 }
 
-.menu-close {
-  display: none;
+.menu-toggle.open .menu-line-top {
+  transform: translateY(4px) rotate(45deg);
 }
 
-.menu-toggle.open .menu-hamburger {
-  display: none;
+.menu-toggle.open .menu-line-middle {
+  opacity: 0;
+  transform: scaleX(0);
 }
 
-.menu-toggle.open .menu-close {
-  display: block;
+.menu-toggle.open .menu-line-bottom {
+  transform: translateY(-4px) rotate(-45deg);
 }
 
 .menu-label {
-  margin-left: 0.3rem;
+  margin-left: 0.45rem;
   font-size: 1rem;
   font-weight: 700;
   vertical-align: middle;
@@ -393,11 +401,11 @@
   border-radius: 0 0 8px 8px;
   box-shadow: 0 7px 10px -5px rgba(0, 0, 0, 0.25);
   z-index: 10001;
-  animation: menu-overlay-enter 500ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: menu-overlay-enter 220ms ease-out both;
 }
 
 .menu-overlay.is-closing {
-  animation: menu-overlay-exit 500ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: menu-overlay-exit 140ms ease-out both;
   pointer-events: none;
 }
 
@@ -485,9 +493,14 @@
   border-radius: 50px;
   font-size: 0.95rem;
   font-weight: 600;
+  text-decoration: none !important;
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.2s;
+}
+
+.header-accessibility-label {
+  text-decoration: none !important;
 }
 
 .header-accessibility-btn:hover {
@@ -531,10 +544,6 @@ html.a11y-high-contrast .language-dropdown {
   background: #000 !important;
   border-color: #ff0 !important;
 }
-html.a11y-high-contrast .menu-close {
-  color: #ff0 !important;
-}
-
 html.a11y-high-contrast .menu-overlay {
   background: rgba(0, 0, 0, 0.8) !important;
 }
@@ -562,9 +571,6 @@ html.a11y-high-contrast .mobile-nav a:focus:not(:hover) {
   background: #000 !important;
   color: #ff0 !important;
   border: none !important;
-}
-html.a11y-high-contrast .menu-toggle:hover .menu-close {
-  color: #000 !important;
 }
 /* language selector matching accessibility button */
 .header-lang-btn {
@@ -605,11 +611,11 @@ html.a11y-high-contrast .menu-toggle:hover .menu-close {
   padding: 0.25rem 0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 10002;
-  animation: language-dropdown-enter 500ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: language-dropdown-enter 220ms ease-out both;
 }
 
 .language-dropdown.is-closing {
-  animation: language-dropdown-exit 200ms cubic-bezier(0.16, 0.75, 0.3, 1) both;
+  animation: language-dropdown-exit 140ms ease-out both;
   pointer-events: none;
 }
 
@@ -696,41 +702,49 @@ html.a11y-high-contrast .language-dropdown button:focus-visible {
 
 @keyframes language-dropdown-enter {
   from {
-    transform: translateY(-1.25rem);
+    opacity: 0;
+    transform: translateY(-0.75rem);
+    filter: blur(6px);
   }
 
   to {
+    opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 @keyframes language-dropdown-exit {
   from {
-    transform: translateY(0);
+    opacity: 1;
   }
 
   to {
-    transform: translateY(-1.25rem);
+    opacity: 0;
   }
 }
 
 @keyframes menu-overlay-enter {
   from {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: translateY(-0.75rem);
+    filter: blur(6px);
   }
 
   to {
-    transform: translateX(0);
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 @keyframes menu-overlay-exit {
   from {
-    transform: translateX(0);
+    opacity: 1;
   }
 
   to {
-    transform: translateX(100%);
+    opacity: 0;
   }
 }
 
@@ -738,6 +752,10 @@ html.a11y-high-contrast .language-dropdown button:focus-visible {
   .menu-overlay,
   .language-dropdown {
     animation-duration: 0.01ms;
+  }
+
+  .menu-line {
+    transition: none;
   }
 
   .site-nav > #desktop-menu-list a::after {

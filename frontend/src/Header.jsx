@@ -273,16 +273,11 @@ function Header({
               onClick={handleMenuToggle}
             >
               <span aria-hidden="true" className="menu-icon">
-                <span className="menu-hamburger">
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <span className="menu-close">
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <line className="menu-line menu-line-top" x1="4" y1="6" x2="20" y2="6" />
+                  <line className="menu-line menu-line-middle" x1="4" y1="12" x2="20" y2="12" />
+                  <line className="menu-line menu-line-bottom" x1="4" y1="18" x2="20" y2="18" />
+                </svg>
               </span>
               <span className="menu-label">Menu</span>
             </button>
@@ -379,10 +374,10 @@ function Header({
             aria-expanded={accessibilityOpen}
             aria-controls="accessibility-panel"
             onClick={handleAccessibilityButtonClick}
-            title="Accessibility options"
+            title="Accessibility Toolbar"
           >
             <img className="header-accessibility-icon" src={accessibilityIcon} alt="" aria-hidden="true" />
-            {t(language, 'accessibility')}
+            <span className="header-accessibility-label">{t(language, 'accessibility')}</span>
           </button>
         </div>
       </div>

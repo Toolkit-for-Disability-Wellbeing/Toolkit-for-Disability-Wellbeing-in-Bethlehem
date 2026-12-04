@@ -311,9 +311,26 @@ function AccessibilityToolbar({
   const panelRef = useRef(null)
   const closeButtonRef = useRef(null)
   const [panelMounted, setPanelMounted] = useState(open)
+  const [panelTop, setPanelTop] = useState(0)
 
   useEffect(() => {
     if (open) setPanelMounted(true)
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+
+    const header = document.querySelector('.site-header')
+    if (!header) return
+
+    const updatePanelTop = () => {
+      setPanelTop(Math.ceil(header.getBoundingClientRect().bottom))
+    }
+
+    updatePanelTop()
+    const observer = new ResizeObserver(updatePanelTop)
+    observer.observe(header)
+    return () => observer.disconnect()
   }, [open])
 
   const sizes = [
@@ -384,6 +401,7 @@ function AccessibilityToolbar({
             id="accessibility-panel"
             ref={panelRef}
             className={`accessibility-panel ${open ? '' : 'is-closing'}`}
+            style={{ '--accessibility-panel-top': `${panelTop}px` }}
             role="dialog"
             aria-modal="true"
             aria-hidden={!open}
@@ -391,7 +409,7 @@ function AccessibilityToolbar({
             aria-labelledby="accessibility-panel-title"
             aria-label={t(lang, 'accessibilityPanel.title')}
             onAnimationEnd={(event) => {
-              if (!open && event.target === event.currentTarget && event.animationName === 'accessibility-panel-exit') {
+              if (!open && event.target === event.currentTarget && event.animationName.startsWith('accessibility-panel-exit')) {
                 setPanelMounted(false)
               }
             }}
